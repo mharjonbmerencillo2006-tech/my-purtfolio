@@ -60,12 +60,7 @@ function clean(r) {
 }
 /* ---------- Filtering ---------- */
 
-    .filter(i => (!q || i.source.toLowerCase().includes(q)) && (!c || i.category === c) && (!m || i.date.startsWith(m)))
-    .sort((a, b) => s === 'oldest' ? a.date.localeCompare(b.date)
-      : s === 'high' ? b.amount - a.amount
-      : s === 'low' ? a.amount - b.amount
-      : b.date.localeCompare(a.date));
-}
+   
 
 /* ---------- Rendering ---------- */
 function renderStats() {
