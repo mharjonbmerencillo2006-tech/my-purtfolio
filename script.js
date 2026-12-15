@@ -78,21 +78,7 @@ function toast(msg, undo) {
    
 
 /* ---------- Rendering ---------- */
-function renderStats() {
-  const total = items.reduce((t, i) => t + i.amount, 0);
-  const month = today().slice(0, 7);
-  const thisMonth = items.filter(i => i.date.startsWith(month)).reduce((t, i) => t + i.amount, 0);
-  const byCat = totals(items, i => i.category);
-  const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
-  const cards = [
-    ['Total income', peso(total)],
-    ['This month', peso(thisMonth)],
-    ['Records', items.length],
-    ['Average per record', peso(items.length ? total / items.length : 0)],
-    ['Top category', top ? top[0] : '—']
-  ];
-  $('#stats').innerHTML = cards.map(([l, v]) => `<div class="stat"><span>${l}</span><strong>${esc(v)}</strong></div>`).join('');
-}
+
 
 function renderTable() {
   const rows = view();
