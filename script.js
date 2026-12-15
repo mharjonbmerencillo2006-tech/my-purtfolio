@@ -107,7 +107,21 @@ $('#form').addEventListener('submit', e => {
   stopEdit(); save(); render();
   toast(wasEdit ? 'Changes saved.' : 'Income added.');
 });
+$('#form').addEventListener('click', e => { if (e.target.id === 'cancelEdit') stopEdit(); });
 
+function startEdit(id) {
+  const i = items.find(x => x.id === id); if (!i) return;
+  editId = id;
+  const f = $('#form');
+  f.source.value = i.source; f.amount.value = i.amount; f.category.value = i.category;
+  f.date.value = i.date; f.notes.value = i.notes;
+  $('#submitBtn').textContent = 'Save changes';
+  $('#cancelEdit').hidden = false;
+  $('#formTitle').textContent = 'Edit Income';
+  f.source.focus();
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function stopEdit() { editId = null; renderForm(); }
 
 
 
