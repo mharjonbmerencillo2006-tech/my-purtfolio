@@ -70,6 +70,11 @@ function toast(msg, undo) {
     b.addEventListener('click', () => { undo(); hideToast(); });
     t.append(b);
   }
+
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 6000);
+}
    
 
 /* ---------- Rendering ---------- */
