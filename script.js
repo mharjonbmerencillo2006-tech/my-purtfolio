@@ -12,6 +12,17 @@ let editId = null;
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } }
 
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+const monthLabel = ym => new Date(ym + '-01T00:00').toLocaleDateString('en-PH', { month: 'short', year: 'numeric' });
+const shiftMonth = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const money = n => new Intl.NumberFormat('en-PH', { style: 'currency', currency: settings.currency }).format(n);
+const symbol = () => new Intl.NumberFormat('en-PH', { style: 'currency', currency: settings.currency }).formatToParts(0).find(p => p.type === 'currency').value;
+const sum = list => list.reduce((t, i) => t + i.amount, 0);
+const totals = (list, keyFn) => list.reduce((o, i) => { const k = keyFn(i); o[k] = (o[k] || 0) + i.amount; return o; }, {});
+const monthTotal = ym => sum(items.filter(i => i.date.startsWith(ym)));
+
 /* ---------- Form ---------- */
 function renderForm() {
   $('#form').innerHTML = `
