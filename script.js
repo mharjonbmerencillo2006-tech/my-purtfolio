@@ -170,8 +170,7 @@ $('#body').addEventListener('click', e => {
 
 
 /* ---------- Export / clear ---------- */
-$('#export').addEventListener('click', () => {
-  const rows = view();
+
   if (!rows.length) return alert('There are no records to export.');
   const cell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
   const csv = [['Source', 'Category', 'Date', 'Amount'], ...rows.map(i => [i.source, i.category, i.date, i.amount])]
