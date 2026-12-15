@@ -187,6 +187,11 @@ $('#export').addEventListener('click', () => {
   download(`income-${today()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
 });
 
+$('#exportJson').addEventListener('click', () => {
+  if (!items.length) return toast('There is nothing to back up yet.');
+  download(`income-backup-${today()}.json`, JSON.stringify({ version: 1, settings, items }, null, 2), 'application/json');
+});
+
 
 /* ---------- Theme ---------- */
 function setTheme(t) {
