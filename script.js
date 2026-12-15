@@ -158,6 +158,14 @@ function render() { renderStats(); renderTable(); renderReport(); }
 
 $('#body').addEventListener('click', e => {
   const del = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
+  if (ed) return startEdit(ed.dataset.edit);
+  if (!del) return;
+  const before = items.slice();
+  items = items.filter(i => i.id !== del.dataset.del);
+  if (editId === del.dataset.del) stopEdit();
+  save(); render();
+  toast('Record deleted.', () => { items = before; save(); render(); });
+});
   
 
 
