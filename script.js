@@ -51,6 +51,13 @@ function clean(r) {
   const source = String(r.source || '').trim().slice(0, 60);
   if (!(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !source) return null;
 
+  return {
+    id: String(r.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).slice(0, 40),
+    source, amount, date,
+    category: CATS.includes(r.category) ? r.category : 'Other',
+    notes: String(r.notes || '').trim().slice(0, 120)
+  };
+}
 
 
 
