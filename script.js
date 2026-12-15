@@ -171,11 +171,6 @@ $('#body').addEventListener('click', e => {
 
 /* ---------- Export / clear ---------- */
 
-  
-  });
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
 
 $('#clear').addEventListener('click', () => {
   if (!items.length) return;
