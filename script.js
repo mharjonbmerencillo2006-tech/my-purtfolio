@@ -79,6 +79,35 @@ function toast(msg, undo) {
 
 /* ---------- Rendering ---------- */
 
+function renderForm() {
+  $('#form').innerHTML = `
+    <label>Source<input name="source" required maxlength="60" placeholder="e.g. Monthly salary"></label>
+    <label>Amount (<span class="sym">${esc(symbol())}</span>)<input name="amount" type="number" required min="0.01" step="0.01" inputmode="decimal"></label>
+    <label>Category<select name="category">${CATS.map(c => `<option>${c}</option>`).join('')}</select></label>
+    <label>Date<input name="date" type="date" required value="${today()}"></label>
+    <label class="wide">Notes (optional)<input name="notes" maxlength="120" placeholder="Invoice #, client, reminder…"></label>
+    <div class="form-actions">
+      <button type="submit" class="primary" id="submitBtn">Add income</button>
+      <button type="button" id="cancelEdit" hidden>Cancel edit</button>
+    </div>`;
+  $('#formTitle').textContent = 'Add Income';
+}
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const rec = clean({
+    id: editId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    source: f.get('source'), amount: f.get('amount'), category: f.get('category'),
+    date: f.get('date'), notes: f.get('notes')
+  });
+  if (!rec) return toast('Enter a source, a positive amount and a valid date.');
+  const wasEdit = !!editId;
+  items = wasEdit ? items.map(i => (i.id === editId ? rec : i)) : [rec, ...items];
+  stopEdit(); save(); render();
+  toast(wasEdit ? 'Changes saved.' : 'Income added.');
+});
+
 
 function renderTable() {
   const rows = view();
