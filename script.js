@@ -1,89 +1,182 @@
+const $ = s => document.querySelector(s);
+const KEY = 'income-tracker-v1';
+const CATS = ['Salary', 'Freelance', 'Business', 'Gift', 'Other'];
+const peso = n => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+const today = () => new Date().toISOString().slice(0, 10);
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Income Tracker Dashboard</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+let items = load();
+let editId = null;
 
-    <div class="container">
-        <header>
-            <div>
-                <h1>💰 Income Tracker</h1>
-                <p>Manage and monitor your income.</p>
-            </div>
-            <button id="theme">🌙</button>
-        </header>
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } }
 
-        <section id="stats" class="stats"></section>
+/* ---------- Form ---------- */
+function renderForm() {
+  $('#form').innerHTML = `
+    <label>Source<input name="source" required maxlength="60" placeholder="e.g. Monthly salary"></label>
+    <label>Amount (₱)<input name="amount" type="number" required min="0.01" step="0.01" inputmode="decimal"></label>
+    <label>Category<select name="category">${CATS.map(c => `<option>${c}</option>`).join('')}</select></label>
+    <label>Date<input name="date" type="date" required value="${today()}"></label>
+    <div class="form-actions">
+      <button type="submit" class="primary" id="submitBtn">Add income</button>
+      <button type="button" id="cancelEdit" hidden>Cancel edit</button>
+    </div>`;
+}
 
-        <section class="card">
-            <h2>Add Income</h2>
-            <form id="form"></form>
-        </section>
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const rec = {
+    id: editId || Date.now().toString(36),
+    source: f.get('source').trim(),
+    amount: Math.round(parseFloat(f.get('amount')) * 100) / 100,
+    category: f.get('category'),
+    date: f.get('date')
+  };
+  if (!rec.source || !(rec.amount > 0)) return;
+  items = editId ? items.map(i => (i.id === editId ? rec : i)) : [rec, ...items];
+  stopEdit();
+  save(); render();
+});
 
-        <section class="card">
-            <h2>Income Management</h2>
+$('#form').addEventListener('click', e => { if (e.target.id === 'cancelEdit') stopEdit(); });
 
-            <div class="filters">
-                <input type="search" id="search"
-                    placeholder="Search income source...">
+function startEdit(id) {
+  const i = items.find(x => x.id === id); if (!i) return;
+  editId = id;
+  const f = $('#form');
+  f.source.value = i.source; f.amount.value = i.amount; f.category.value = i.category; f.date.value = i.date;
+  $('#submitBtn').textContent = 'Save changes';
+  $('#cancelEdit').hidden = false;
+  f.source.focus();
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function stopEdit() { editId = null; renderForm(); }
 
-                <select id="filterCategory">
-                    <option value="">All Categories</option>
-                    <option>Salary</option>
-                    <option>Freelance</option>
-                    <option>Business</option>
-                    <option>Gift</option>
-                    <option>Other</option>
-                </select>
+/* ---------- Filtering ---------- */
+function view() {
+  const q = $('#search').value.trim().toLowerCase(), c = $('#filterCategory').value;
+  const m = $('#filterMonth').value, s = $('#sort').value;
+  return items
+    .filter(i => (!q || i.source.toLowerCase().includes(q)) && (!c || i.category === c) && (!m || i.date.startsWith(m)))
+    .sort((a, b) => s === 'oldest' ? a.date.localeCompare(b.date)
+      : s === 'high' ? b.amount - a.amount
+      : s === 'low' ? a.amount - b.amount
+      : b.date.localeCompare(a.date));
+}
 
-                <select id="sort">
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="high">Highest Amount</option>
-                    <option value="low">Lowest Amount</option>
-                </select>
+/* ---------- Rendering ---------- */
+function renderStats() {
+  const total = items.reduce((t, i) => t + i.amount, 0);
+  const month = today().slice(0, 7);
+  const thisMonth = items.filter(i => i.date.startsWith(month)).reduce((t, i) => t + i.amount, 0);
+  const byCat = totals(items, i => i.category);
+  const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+  const cards = [
+    ['Total income', peso(total)],
+    ['This month', peso(thisMonth)],
+    ['Records', items.length],
+    ['Average per record', peso(items.length ? total / items.length : 0)],
+    ['Top category', top ? top[0] : '—']
+  ];
+  $('#stats').innerHTML = cards.map(([l, v]) => `<div class="stat"><span>${l}</span><strong>${esc(v)}</strong></div>`).join('');
+}
 
-                <input type="month" id="filterMonth">
-            </div>
+function renderTable() {
+  const rows = view();
+  $('#body').innerHTML = rows.map(i => `
+    <tr>
+      <td>${esc(i.source)}</td>
+      <td><span class="tag">${esc(i.category)}</span></td>
+      <td>${fmtDate(i.date)}</td>
+      <td class="num">${peso(i.amount)}</td>
+      <td class="row-actions">
+        <button data-edit="${i.id}" aria-label="Edit ${esc(i.source)}">Edit</button>
+        <button data-del="${i.id}" class="danger" aria-label="Delete ${esc(i.source)}">Delete</button>
+      </td>
+    </tr>`).join('');
+  const empty = $('#empty');
+  empty.hidden = rows.length > 0;
+  empty.textContent = items.length ? 'No records match these filters.' : 'No income yet. Add your first record above.';
+}
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Source</th>
-                            <th>Category</th>
-                            <th>Date</th>
-                            <th>Amount</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="body"></tbody>
-                </table>
-            </div>
+function totals(list, keyFn) {
+  return list.reduce((o, i) => { const k = keyFn(i); o[k] = (o[k] || 0) + i.amount; return o; }, {});
+}
 
-            <p id="empty" hidden>No income records found.</p>
+function bars(entries, max) {
+  return entries.map(([label, v]) => `
+    <div class="bar-row">
+      <span class="bar-label">${esc(label)}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${max ? (v / max) * 100 : 0}%"></span></span>
+      <span class="bar-val">${peso(v)}</span>
+    </div>`).join('');
+}
 
-            <div class="actions">
-                <button id="export">📥 Export CSV</button>
-                <button id="clear">🗑 Clear All</button>
-            </div>
-        </section>
+function renderReport() {
+  if (!items.length) { $('#report').innerHTML = '<p class="muted">Your report appears once you add income.</p>'; return; }
+  const total = items.reduce((t, i) => t + i.amount, 0);
+  const cats = Object.entries(totals(items, i => i.category)).sort((a, b) => b[1] - a[1]);
+  const months = Object.entries(totals(items, i => i.date.slice(0, 7))).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6).reverse();
+  const monthLabel = ym => new Date(ym + '-01T00:00').toLocaleDateString('en-PH', { month: 'short', year: 'numeric' });
+  $('#report').innerHTML = `
+    <div class="report-grid">
+      <div><h3>By category</h3>${bars(cats, cats[0][1])}
+        <p class="muted">${cats.map(([c, v]) => `${esc(c)} ${Math.round((v / total) * 100)}%`).join(' · ')}</p></div>
+      <div><h3>Last 6 months</h3>${bars(months.map(([m, v]) => [monthLabel(m), v]), Math.max(...months.map(m => m[1])))}</div>
+    </div>`;
+}
 
-        <section class="card">
-            <h2>Income Report</h2>
-            <div id="report"></div>
-        </section>
+function render() { renderStats(); renderTable(); renderReport(); }
 
-        <footer>
-            <p>Income Tracker System © 2026</p>
-        </footer>
-    </div>
+/* ---------- Table actions ---------- */
+$('#body').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
+  if (del && confirm('Delete this income record?')) {
+    items = items.filter(i => i.id !== del.dataset.del);
+    if (editId === del.dataset.del) stopEdit();
+    save(); render();
+  }
+  if (ed) startEdit(ed.dataset.edit);
+});
 
-    <script src="script.js"></script>
-</body>
-</html>
+['#search', '#filterCategory', '#sort', '#filterMonth'].forEach(s => {
+  $(s).addEventListener('input', renderTable);
+});
+
+/* ---------- Export / clear ---------- */
+$('#export').addEventListener('click', () => {
+  const rows = view();
+  if (!rows.length) return alert('There are no records to export.');
+  const cell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+  const csv = [['Source', 'Category', 'Date', 'Amount'], ...rows.map(i => [i.source, i.category, i.date, i.amount])]
+    .map(r => r.map(cell).join(',')).join('\r\n');
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })),
+    download: `income-${today()}.csv`
+  });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+$('#clear').addEventListener('click', () => {
+  if (!items.length) return;
+  if (confirm('Delete all income records? This cannot be undone.')) { items = []; stopEdit(); save(); render(); }
+});
+
+/* ---------- Theme ---------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('#theme').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('#theme').setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  try { localStorage.setItem(KEY + '-theme', t); } catch { /* ignore */ }
+}
+$('#theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch { /* ignore */ }
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+renderForm();
+render();
