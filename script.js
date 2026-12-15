@@ -109,23 +109,7 @@ $('#form').addEventListener('submit', e => {
 });
 
 
-function renderTable() {
-  const rows = view();
-  $('#body').innerHTML = rows.map(i => `
-    <tr>
-      <td>${esc(i.source)}</td>
-      <td><span class="tag">${esc(i.category)}</span></td>
-      <td>${fmtDate(i.date)}</td>
-      <td class="num">${peso(i.amount)}</td>
-      <td class="row-actions">
-        <button data-edit="${i.id}" aria-label="Edit ${esc(i.source)}">Edit</button>
-        <button data-del="${i.id}" class="danger" aria-label="Delete ${esc(i.source)}">Delete</button>
-      </td>
-    </tr>`).join('');
-  const empty = $('#empty');
-  empty.hidden = rows.length > 0;
-  empty.textContent = items.length ? 'No records match these filters.' : 'No income yet. Add your first record above.';
-}
+
 
 function totals(list, keyFn) {
   return list.reduce((o, i) => { const k = keyFn(i); o[k] = (o[k] || 0) + i.amount; return o; }, {});
