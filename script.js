@@ -24,17 +24,7 @@ const totals = (list, keyFn) => list.reduce((o, i) => { const k = keyFn(i); o[k]
 const monthTotal = ym => sum(items.filter(i => i.date.startsWith(ym)));
 
 /* ---------- Form ---------- */
-function renderForm() {
-  $('#form').innerHTML = `
-    <label>Source<input name="source" required maxlength="60" placeholder="e.g. Monthly salary"></label>
-    <label>Amount (₱)<input name="amount" type="number" required min="0.01" step="0.01" inputmode="decimal"></label>
-    <label>Category<select name="category">${CATS.map(c => `<option>${c}</option>`).join('')}</select></label>
-    <label>Date<input name="date" type="date" required value="${today()}"></label>
-    <div class="form-actions">
-      <button type="submit" class="primary" id="submitBtn">Add income</button>
-      <button type="button" id="cancelEdit" hidden>Cancel edit</button>
-    </div>`;
-}
+
 
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
