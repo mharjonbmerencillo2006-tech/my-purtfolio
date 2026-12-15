@@ -233,4 +233,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && editId) stopEdit();
 });
 
+/* ---------- Init ---------- */
+let savedTheme = null; try { savedTheme = localStorage.getItem(KEY + '-theme'); } catch { /* ignore */ }
+setTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#currency').value = settings.currency;
+$('#goalInput').value = settings.goal || '';
+renderForm();
+syncSymbols();
+render();
 
