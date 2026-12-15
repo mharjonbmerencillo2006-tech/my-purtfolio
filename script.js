@@ -44,6 +44,13 @@ function persist(key, val) {
 const save = () => persist(KEY, items);
 const saveSettings = () => persist(KEY + '-settings', settings);
 
+function clean(r) {
+  if (!r || typeof r !== 'object') return null;
+  const amount = Math.round(Number(r.amount) * 100) / 100;
+  const date = String(r.date || '');
+  const source = String(r.source || '').trim().slice(0, 60);
+  if (!(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !source) return null;
+
 
 
 
