@@ -208,6 +208,13 @@ $('#importFile').addEventListener('change', async e => {
     toast(`Imported ${fresh.length} record${fresh.length === 1 ? '' : 's'}.`, () => { items = before; save(); render(); });
   } catch { toast('That file is not a valid income backup.'); }
 });
+$('#clear').addEventListener('click', () => {
+  if (!items.length) return;
+  if (!confirm('Delete all income records?')) return;
+  const before = items.slice();
+  items = []; stopEdit(); save(); render();
+  toast('All records deleted.', () => { items = before; save(); render(); });
+});
 
 
 /* ---------- Theme ---------- */
