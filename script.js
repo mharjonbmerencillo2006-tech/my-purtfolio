@@ -156,6 +156,10 @@ function render() { renderStats(); renderTable(); renderReport(); }
 
 /* ---------- Table actions ---------- */
 
+$('#body').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
+  
+
 
 /* ---------- Export / clear ---------- */
 $('#export').addEventListener('click', () => {
