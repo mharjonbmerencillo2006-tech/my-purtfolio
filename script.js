@@ -191,6 +191,23 @@ $('#exportJson').addEventListener('click', () => {
   if (!items.length) return toast('There is nothing to back up yet.');
   download(`income-backup-${today()}.json`, JSON.stringify({ version: 1, settings, items }, null, 2), 'application/json');
 });
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data) ? data : data.items;
+    if (!Array.isArray(list)) throw new Error('bad shape');
+    const have = new Set(items.map(i => i.id));
+    const fresh = list.map(clean).filter(r => r && !have.has(r.id));
+    if (!fresh.length) return toast('No new records found in that file.');
+    const before = items.slice();
+    items = [...fresh, ...items];
+    save(); render();
+    toast(`Imported ${fresh.length} record${fresh.length === 1 ? '' : 's'}.`, () => { items = before; save(); render(); });
+  } catch { toast('That file is not a valid income backup.'); }
+});
 
 
 /* ---------- Theme ---------- */
