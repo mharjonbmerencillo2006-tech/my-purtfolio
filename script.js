@@ -172,11 +172,6 @@ $('#body').addEventListener('click', e => {
 /* ---------- Export / clear ---------- */
 
 
-$('#clear').addEventListener('click', () => {
-  if (!items.length) return;
-  if (confirm('Delete all income records? This cannot be undone.')) { items = []; stopEdit(); save(); render(); }
-});
-
 /* ---------- Theme ---------- */
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
