@@ -1,4 +1,6 @@
-
+:root {
+  --bg: #eef3f1; --surface: #fff; --ink: #14231d; --muted: #5d6e66; --line: #d3ddd8;
+  --accent: #0b7a75; --accent-ink: #fff; --coin: #c8951f; --danger: #b3382c; --ok: #1f7a46; --radius: 10px;
 }
 :root[data-theme="dark"] {
   --bg: #0f1a17; --surface: #172622; --ink: #e6efeb; --muted: #94a8a0; --line: #284039;
