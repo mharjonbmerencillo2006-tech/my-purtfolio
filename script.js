@@ -156,13 +156,6 @@ function render() { renderStats(); renderTable(); renderReport(); }
 
 /* ---------- Table actions ---------- */
 
-  }
-  if (ed) startEdit(ed.dataset.edit);
-});
-
-['#search', '#filterCategory', '#sort', '#filterMonth'].forEach(s => {
-  $(s).addEventListener('input', renderTable);
-});
 
 /* ---------- Export / clear ---------- */
 $('#export').addEventListener('click', () => {
