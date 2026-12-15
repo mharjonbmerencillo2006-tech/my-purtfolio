@@ -26,21 +26,7 @@ const monthTotal = ym => sum(items.filter(i => i.date.startsWith(ym)));
 /* ---------- Form ---------- */
 
 
-$('#form').addEventListener('submit', e => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const rec = {
-    id: editId || Date.now().toString(36),
-    source: f.get('source').trim(),
-    amount: Math.round(parseFloat(f.get('amount')) * 100) / 100,
-    category: f.get('category'),
-    date: f.get('date')
-  };
-  if (!rec.source || !(rec.amount > 0)) return;
-  items = editId ? items.map(i => (i.id === editId ? rec : i)) : [rec, ...items];
-  stopEdit();
-  save(); render();
-});
+
 
 $('#form').addEventListener('click', e => { if (e.target.id === 'cancelEdit') stopEdit(); });
 
