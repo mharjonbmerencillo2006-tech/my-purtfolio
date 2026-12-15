@@ -6,6 +6,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
 const today = () => new Date().toISOString().slice(0, 10);
 
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = 'income-tracker-v1';
+const CATS = ['Salary', 'Freelance', 'Business', 'Gift', 'Other'];
+const CURRENCIES = ['PHP', 'USD', 'EUR', 'GBP', 'JPY', 'SGD', 'AUD'];
+
 let items = load();
 let editId = null;
 
