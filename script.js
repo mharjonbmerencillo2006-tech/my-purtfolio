@@ -218,5 +218,11 @@ $('#clear').addEventListener('click', () => {
 
 
 /* ---------- Theme ---------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('#theme').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('#theme').setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  try { localStorage.setItem(KEY + '-theme', t); } catch { /* ignore */ }
+}
 
 
