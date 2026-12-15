@@ -29,6 +29,12 @@ let items = load();
 let settings = loadSettings();
 let editId = null;
 
+function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+function load() { const v = read(KEY); return Array.isArray(v) ? v.map(clean).filter(Boolean) : []; }
+function loadSettings() {
+  const s = read(KEY + '-settings') || {};
+  return { currency: CURRENCIES.includes(s.currency) ? s.currency : 'PHP', goal: Number(s.goal) > 0 ? Number(s.goal) : 0 };
+
 
 
 
