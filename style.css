@@ -1,6 +1,10 @@
 :root {
   --bg: #eef3f1; --surface: #fff; --ink: #14231d; --muted: #5d6e66; --line: #d3ddd8;
   --accent: #0b7a75; --accent-ink: #fff; --coin: #c8951f; --danger: #b3382c; --ok: #1f7a46; --radius: 10px;
+  }
+:root[data-theme="dark"] {
+  --bg: #0f1a17; --surface: #172622; --ink: #e6efeb; --muted: #94a8a0; --line: #284039;
+  --accent: #3cc2b8; --accent-ink: #08201d; --coin: #e0b04a; --danger: #ef7d6f; --ok: #6fd39a;
 
 }
 * { box-sizing: border-box; }
