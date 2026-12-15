@@ -35,6 +35,16 @@ function loadSettings() {
   const s = read(KEY + '-settings') || {};
   return { currency: CURRENCIES.includes(s.currency) ? s.currency : 'PHP', goal: Number(s.goal) > 0 ? Number(s.goal) : 0 };
 
+  }
+let warned = false;
+function persist(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); }
+  catch { if (!warned) { warned = true; toast('Could not save to this browser. Use Backup to keep your data.'); } }
+}
+const save = () => persist(KEY, items);
+const saveSettings = () => persist(KEY + '-settings', settings);
+
+
 
 
 
