@@ -171,13 +171,7 @@ $('#body').addEventListener('click', e => {
 
 /* ---------- Export / clear ---------- */
 
-  if (!rows.length) return alert('There are no records to export.');
-  const cell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
-  const csv = [['Source', 'Category', 'Date', 'Amount'], ...rows.map(i => [i.source, i.category, i.date, i.amount])]
-    .map(r => r.map(cell).join(',')).join('\r\n');
-  const a = Object.assign(document.createElement('a'), {
-    href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })),
-    download: `income-${today()}.csv`
+  
   });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
