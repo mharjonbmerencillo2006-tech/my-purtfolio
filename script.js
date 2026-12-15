@@ -58,16 +58,8 @@ function clean(r) {
     notes: String(r.notes || '').trim().slice(0, 120)
   };
 }
-
-
-
-
-
 /* ---------- Filtering ---------- */
-function view() {
-  const q = $('#search').value.trim().toLowerCase(), c = $('#filterCategory').value;
-  const m = $('#filterMonth').value, s = $('#sort').value;
-  return items
+
     .filter(i => (!q || i.source.toLowerCase().includes(q)) && (!c || i.category === c) && (!m || i.date.startsWith(m)))
     .sort((a, b) => s === 'oldest' ? a.date.localeCompare(b.date)
       : s === 'high' ? b.amount - a.amount
