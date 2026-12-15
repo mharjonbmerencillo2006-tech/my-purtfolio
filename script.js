@@ -25,6 +25,10 @@ const monthTotal = ym => sum(items.filter(i => i.date.startsWith(ym)));
 
 /* ---------- Form ---------- */
 
+let items = load();
+let settings = loadSettings();
+let editId = null;
+
 
 
 
