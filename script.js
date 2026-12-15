@@ -64,7 +64,12 @@ function hideToast() { $('#toast').hidden = true; }
 function toast(msg, undo) {
   const t = $('#toast');
   t.innerHTML = `<span>${esc(msg)}</span>`;
-  if (undo)
+  if (undo) {
+    const b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.addEventListener('click', () => { undo(); hideToast(); });
+    t.append(b);
+  }
    
 
 /* ---------- Rendering ---------- */
