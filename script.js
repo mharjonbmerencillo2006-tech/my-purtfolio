@@ -218,13 +218,6 @@ $('#clear').addEventListener('click', () => {
 
 
 /* ---------- Theme ---------- */
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  $('#theme').textContent = t === 'dark' ? '☀️' : '🌙';
-  $('#theme').setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  try { localStorage.setItem(KEY + '-theme', t); } catch { /* ignore */ }
-}
-$('#theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 
 let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch { /* ignore */ }
 setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
