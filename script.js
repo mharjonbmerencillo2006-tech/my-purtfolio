@@ -224,5 +224,6 @@ function setTheme(t) {
   $('#theme').setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   try { localStorage.setItem(KEY + '-theme', t); } catch { /* ignore */ }
 }
+$('#theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 
 
