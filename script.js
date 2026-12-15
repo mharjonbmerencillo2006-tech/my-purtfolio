@@ -171,6 +171,14 @@ $('#body').addEventListener('click', e => {
 
 /* ---------- Export / clear ---------- */
 
+function download(name, text, type) {
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([text], { type })), download: name
+  });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 
 /* ---------- Theme ---------- */
 function setTheme(t) {
