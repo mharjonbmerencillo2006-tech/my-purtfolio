@@ -1,1 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income Tracker Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>💰 Income Tracker</h1>
+                <p>Manage and monitor your income.</p>
+            </div>
+            <div class="header-tools">
+                <label class="inline">Currency
+                    <select id="currency">
+                        <option>PHP</option><option>USD</option><option>EUR</option>
+                        <option>GBP</option><option>JPY</option><option>SGD</option><option>AUD</option>
+                    </select>
+                </label>
+                <button id="theme" aria-label="Toggle theme">🌙</button>
+            </div>
+        </header>
 
+        <section id="stats" class="stats"></section>
+
+        <section class="card">
+            <div class="goal-head">
+                <h2>Monthly goal</h2>
+                <label class="inline">Target (<span class="sym"></span>)
+                    <input type="number" id="goalInput" min="0" step="100" inputmode="decimal" placeholder="0">
+                </label>
+            </div>
+            <div id="goal"></div>
+        </section>
+
+        <section class="card">
+            <h2 id="formTitle">Add Income</h2>
+            <form id="form"></form>
+        </section>
+
+        <section class="card">
+            <h2>Income Management</h2>
+
+            <div class="filters">
+                <input type="search" id="search" placeholder="Search source or notes… (press /)">
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                    <option>Salary</option><option>Freelance</option><option>Business</option>
+                    <option>Gift</option><option>Other</option>
+                </select>
+                <select id="sort" aria-label="Sort">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="high">Highest Amount</option>
+                    <option value="low">Lowest Amount</option>
+                </select>
+                <input type="month" id="filterMonth" aria-label="Filter by month">
+                <button id="resetFilters" type="button">Reset</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Category</th>
+                            <th><button class="th-btn" data-sort="date" type="button">Date <i></i></button></th>
+                            <th><button class="th-btn" data-sort="amount" type="button">Amount <i></i></button></th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="body"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" id="footLabel"></td>
+                            <td class="num" id="footTotal"></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <p id="empty" hidden>No income records found.</p>
+
+            <div class="actions">
+                <button id="export">📥 Export CSV</button>
+                <button id="exportJson">💾 Backup (JSON)</button>
+                <button id="importBtn">📤 Import backup</button>
+                <input type="file" id="importFile" accept="application/json,.json" hidden>
+                <button id="clear" class="danger">🗑 Clear All</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Income Report</h2>
+            <div id="report"></div>
+        </section>
+
+        <footer>
+            <p>Income Tracker System © 2026</p>
+        </footer>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="script.js"></script>
+</body>
+</html>
