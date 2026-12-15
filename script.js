@@ -178,6 +178,14 @@ function download(name, text, type) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+$('#export').addEventListener('click', () => {
+  const rows = view();
+  if (!rows.length) return toast('There are no records to export.');
+  const cell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+  const csv = [['Source', 'Category', 'Date', 'Amount', 'Notes'], ...rows.map(i => [i.source, i.category, i.date, i.amount, i.notes])]
+    .map(r => r.map(cell).join(',')).join('\r\n');
+  download(`income-${today()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
+});
 
 
 /* ---------- Theme ---------- */
