@@ -28,19 +28,6 @@ const monthTotal = ym => sum(items.filter(i => i.date.startsWith(ym)));
 
 
 
-$('#form').addEventListener('click', e => { if (e.target.id === 'cancelEdit') stopEdit(); });
-
-function startEdit(id) {
-  const i = items.find(x => x.id === id); if (!i) return;
-  editId = id;
-  const f = $('#form');
-  f.source.value = i.source; f.amount.value = i.amount; f.category.value = i.category; f.date.value = i.date;
-  $('#submitBtn').textContent = 'Save changes';
-  $('#cancelEdit').hidden = false;
-  f.source.focus();
-  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-function stopEdit() { editId = null; renderForm(); }
 
 /* ---------- Filtering ---------- */
 function view() {
