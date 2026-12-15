@@ -219,8 +219,4 @@ $('#clear').addEventListener('click', () => {
 
 /* ---------- Theme ---------- */
 
-let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch { /* ignore */ }
-setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
-renderForm();
-render();
