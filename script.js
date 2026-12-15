@@ -1,105 +1,89 @@
-const CATEGORIES = ["Salary", "Freelance", "Business", "Gift", "Other"];
 
-const $ = id => document.getElementById(id);
-const esc = t => t.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
-const peso = n => "₱" + n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income Tracker Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-let items = JSON.parse(localStorage.incomeItems || "[]");
-let dark = localStorage.incomeDark === "1";
+    <div class="container">
+        <header>
+            <div>
+                <h1>💰 Income Tracker</h1>
+                <p>Manage and monitor your income.</p>
+            </div>
+            <button id="theme">🌙</button>
+        </header>
 
-const save = () => localStorage.incomeItems = JSON.stringify(items);
+        <section id="stats" class="stats"></section>
 
-// Build the form
-$("form").innerHTML =
-  '<input id="source" placeholder="Source (e.g. Client A)" required>' +
-  '<input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount" required>' +
-  '<select id="category">' + CATEGORIES.map(c => `<option>${c}</option>`).join("") + "</select>" +
-  '<input id="date" type="date" required>' +
-  "<button>Add</button>";
-$("date").value = today();
+        <section class="card">
+            <h2>Add Income</h2>
+            <form id="form"></form>
+        </section>
 
-// Add income
-$("form").onsubmit = e => {
-  e.preventDefault();
-  items.push({
-    id: Date.now(),
-    source: $("source").value.trim(),
-    amount: Number($("amount").value),
-    category: $("category").value,
-    date: $("date").value
-  });
-  save();
-  e.target.reset();
-  $("date").value = today();
-  render();
-};
+        <section class="card">
+            <h2>Income Management</h2>
 
-// Delete one
-$("body").onclick = e => {
-  const id = Number(e.target.dataset.id);
-  if (!id) return;
-  items = items.filter(i => i.id !== id);
-  save();
-  render();
-};
+            <div class="filters">
+                <input type="search" id="search"
+                    placeholder="Search income source...">
 
-// Clear all
-$("clear").onclick = () => {
-  if (items.length && confirm("Delete all income?")) {
-    items = [];
-    save();
-    render();
-  }
-};
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                    <option>Salary</option>
+                    <option>Freelance</option>
+                    <option>Business</option>
+                    <option>Gift</option>
+                    <option>Other</option>
+                </select>
 
-function render() {
-  const q = $("search").value.toLowerCase();
-  const sort = $("sort").value;
-  const list = items.filter(i => i.source.toLowerCase().includes(q));
+                <select id="sort">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="high">Highest Amount</option>
+                    <option value="low">Lowest Amount</option>
+                </select>
 
-  if (sort === "high") list.sort((a, b) => b.amount - a.amount);
-  else if (sort === "low") list.sort((a, b) => a.amount - b.amount);
-  else list.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+                <input type="month" id="filterMonth">
+            </div>
 
-  $("body").innerHTML = list.map(i =>
-    `<tr><td>${esc(i.source)}</td><td>${i.category}</td><td>${i.date}</td>` +
-    `<td>${peso(i.amount)}</td><td><button data-id="${i.id}">🗑</button></td></tr>`
-  ).join("");
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="body"></tbody>
+                </table>
+            </div>
 
-  $("empty").hidden = list.length > 0;
+            <p id="empty" hidden>No income records found.</p>
 
-  // Summary cards
-  const total = items.reduce((sum, i) => sum + i.amount, 0);
-  const month = items.filter(i => i.date.slice(0, 7) === today().slice(0, 7))
-                     .reduce((sum, i) => sum + i.amount, 0);
+            <div class="actions">
+                <button id="export">📥 Export CSV</button>
+                <button id="clear">🗑 Clear All</button>
+            </div>
+        </section>
 
-  const byCategory = {};
-  items.forEach(i => byCategory[i.category] = (byCategory[i.category] || 0) + i.amount);
-  const top = Object.keys(byCategory).sort((a, b) => byCategory[b] - byCategory[a])[0] || "-";
+        <section class="card">
+            <h2>Income Report</h2>
+            <div id="report"></div>
+        </section>
 
-  $("stats").innerHTML = [
-    ["Total Income", peso(total)],
-    ["This Month", peso(month)],
-    ["Average", peso(items.length ? total / items.length : 0)],
-    ["Top Category", top]
-  ].map(([label, value]) => `<div><small>${label}</small><b>${value}</b></div>`).join("");
-}
+        <footer>
+            <p>Income Tracker System © 2026</p>
+        </footer>
+    </div>
 
-// Dark mode
-function theme() {
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  $("theme").textContent = dark ? "☀️" : "🌙";
-}
-
-$("theme").onclick = () => {
-  dark = !dark;
-  localStorage.incomeDark = dark ? 1 : 0;
-  theme();
-};
-
-$("search").oninput = render;
-$("sort").onchange = render;
-
-theme();
-render();
+    <script src="script.js"></script>
+</body>
+</html>
