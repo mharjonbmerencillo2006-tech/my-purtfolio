@@ -59,7 +59,12 @@ function clean(r) {
   };
 }
 /* ---------- Filtering ---------- */
-
+let toastTimer;
+function hideToast() { $('#toast').hidden = true; }
+function toast(msg, undo) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>`;
+  if (undo)
    
 
 /* ---------- Rendering ---------- */
