@@ -226,4 +226,11 @@ function setTheme(t) {
 }
 $('#theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 
+/* ---------- Keyboard shortcuts ---------- */
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (e.key === '/' && !typing) { e.preventDefault(); $('#search').focus(); }
+  if (e.key === 'Escape' && editId) stopEdit();
+});
+
 
