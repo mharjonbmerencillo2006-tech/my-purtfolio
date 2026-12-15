@@ -155,12 +155,7 @@ function renderReport() {
 function render() { renderStats(); renderTable(); renderReport(); }
 
 /* ---------- Table actions ---------- */
-$('#body').addEventListener('click', e => {
-  const del = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
-  if (del && confirm('Delete this income record?')) {
-    items = items.filter(i => i.id !== del.dataset.del);
-    if (editId === del.dataset.del) stopEdit();
-    save(); render();
+
   }
   if (ed) startEdit(ed.dataset.edit);
 });
